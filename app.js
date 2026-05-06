@@ -1,0 +1,23 @@
+const KEY='comms-ops-os-v1';let data={pitches:[],spokes:[],issues:[],pulses:[]};const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
+function load(){data=JSON.parse(localStorage.getItem(KEY)||JSON.stringify(data));render()}function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function nav(view){$$('.view').forEach(v=>v.classList.remove('active'));$('#'+view+'View').classList.add('active');$$('.navBtn').forEach(b=>b.classList.toggle('active',b.dataset.view===view));render()}
+function addPitch(){const title=$('#pitchTitle').value.trim();if(!title)return;data.pitches.unshift({title,category:$('#pitchCategory').value,stage:$('#pitchStage').value,pressure:Number($('#pitchPressure').value),owner:$('#pitchOwner').value||'Unassigned',created:new Date().toLocaleString()});$('#pitchTitle').value='';$('#pitchOwner').value='';save();render()}
+function quickPitch(title,cat,p){data.pitches.unshift({title,category:cat,stage:'Active',pressure:p,owner:'Unassigned',created:new Date().toLocaleString()});save();render();nav('pitches')}
+function addSpokes(){const name=$('#spokesName').value.trim();if(!name)return;data.spokes.unshift({name,area:$('#spokesArea').value,status:$('#spokesStatus').value,note:$('#spokesNote').value,created:new Date().toLocaleString()});$('#spokesName').value='';$('#spokesArea').value='';$('#spokesNote').value='';save();render()}
+function addIssue(){const title=$('#issueTitle').value.trim();if(!title)return;data.issues.unshift({title,severity:$('#issueSeverity').value,note:$('#issueNote').value,created:new Date().toLocaleString()});$('#issueTitle').value='';$('#issueNote').value='';save();render()}
+function savePulse(){data.pulses.unshift({state:$('#pulseInput').value,note:$('#pulseNote').value,time:new Date().toLocaleString()});$('#pulseNote').value='';save();render()}
+function render(){ $('#pitchCount').textContent=data.pitches.length; $('#issueCount').textContent=data.issues.length; $('#spokesCount').textContent=data.spokes.length; $('#pulseState').textContent=data.pulses[0]?.state||'Calm';
+const next=data.pitches.slice().sort((a,b)=>b.pressure-a.pressure)[0];
+$('#priorityCard').innerHTML=next?pitchCard(next):'<div class="empty">No active communication threads.</div>';
+$('#pitchList').innerHTML=data.pitches.length?data.pitches.map(pitchCard).join(''):'<div class="empty">No media activity logged yet.</div>';
+$('#spokesList').innerHTML=data.spokes.length?data.spokes.map(spokesCard).join(''):'<div class="empty">No spokespeople tracked yet.</div>';
+$('#issuesList').innerHTML=data.issues.length?data.issues.map(issueCard).join(''):'<div class="empty">No issues tracked yet.</div>';
+$('#pulseHistory').innerHTML=data.pulses.length?data.pulses.map(p=>`<div class="card"><div class="cardTitle">${esc(p.state)}</div><div class="cardMeta">${esc(p.time)}</div><p>${esc(p.note||'')}</p></div>`).join(''):'<div class="empty">No pulse history yet.</div>';}
+function pitchCard(x){const p=['','Low','Medium','High'][x.pressure]||'Medium';return `<div class="card"><div class="cardTop"><div><div class="cardTitle">${esc(x.title)}</div><div class="cardMeta">${esc(x.category)} · ${esc(x.stage)} · ${esc(x.owner)}</div></div><span class="badge gold">${p}</span></div><div class="badges"><span class="badge">${esc(x.stage)}</span></div></div>`}
+function spokesCard(x){return `<div class="card"><div class="cardTitle">${esc(x.name)}</div><div class="cardMeta">${esc(x.area)} · ${esc(x.status)}</div><p>${esc(x.note||'')}</p></div>`}
+function issueCard(x){return `<div class="card"><div class="cardTitle">${esc(x.title)}</div><div class="cardMeta">${esc(x.severity)} · ${esc(x.created)}</div><p>${esc(x.note||'')}</p></div>`}
+function exportJSON(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='comms-ops-export.json';a.click();}
+function resetAll(){if(confirm('Reset local data?')){data={pitches:[],spokes:[],issues:[],pulses:[]};save();render();}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+$('#themeBtn').addEventListener('click',()=>{const dark=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',dark?'':'dark');localStorage.setItem('comms-theme',dark?'':'dark')});const theme=localStorage.getItem('comms-theme');if(theme)document.documentElement.setAttribute('data-theme',theme);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js');load();

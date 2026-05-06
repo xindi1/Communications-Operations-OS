@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17212b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CommsOps">
+<title>Communications Operations OS</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+<div>
+<p class="eyebrow">Operational Continuity</p>
+<h1>Communications Ops</h1>
+<p class="sub">Track effort, readiness, and narrative coordination.</p>
+</div>
+<button id="themeBtn" class="iconBtn">◐</button>
+</header>
+
+<main>
+<section id="dashboardView" class="view active">
+<div class="hero">
+<p class="heroLabel">External Relations Layer</p>
+<h2>What needs coordination?</h2>
+<p>Track media effort, spokesperson readiness, social issues, and open communication loops in one operational surface.</p>
+</div>
+
+<div class="statGrid">
+<div class="stat"><span id="pitchCount">0</span><label>Pitches</label></div>
+<div class="stat"><span id="issueCount">0</span><label>Issues</label></div>
+<div class="stat"><span id="spokesCount">0</span><label>Spokespeople</label></div>
+<div class="stat"><span id="pulseState">Calm</span><label>Pulse</label></div>
+</div>
+
+<div class="panel">
+<div class="sectionHead">
+<div><p class="label">Highest Attention Area</p><h3>Priority communication thread</h3></div>
+<button class="miniBtn" onclick="nav('pitches')">Open</button>
+</div>
+<div id="priorityCard" class="cardList"></div>
+</div>
+
+<div class="panel">
+<p class="label">Rapid Response</p>
+<h3>Preparedness shortcuts</h3>
+<div class="templateGrid">
+<button onclick="quickPitch('Holding statement review','Rapid Response',3)">Holding Statement</button>
+<button onclick="quickPitch('Executive talking points update','Executive Comms',2)">Talking Points</button>
+<button onclick="quickPitch('Media availability coordination','Media Relations',2)">Media Availability</button>
+<button onclick="quickPitch('Social issue escalation review','Monitoring',3)">Social Escalation</button>
+</div>
+</div>
+</section>
+
+<section id="pitchesView" class="view">
+<div class="panel">
+<p class="label">Effort Tracking</p>
+<h3>Media Activity</h3>
+<div class="formGrid">
+<input id="pitchTitle" placeholder="Pitch / initiative / media effort">
+<select id="pitchCategory">
+<option>Media Relations</option>
+<option>Executive Comms</option>
+<option>Rapid Response</option>
+<option>Monitoring</option>
+<option>Thought Leadership</option>
+<option>Community Relations</option>
+<option>Internal Alignment</option>
+</select>
+<select id="pitchStage">
+<option>Drafting</option>
+<option>Outreach Sent</option>
+<option>Follow-Up</option>
+<option>Interest</option>
+<option>Interview Scheduled</option>
+<option>Placement Landed</option>
+<option>Closed</option>
+</select>
+<select id="pitchPressure">
+<option value="1">Low attention</option>
+<option value="2">Medium attention</option>
+<option value="3">High attention</option>
+</select>
+<input id="pitchOwner" placeholder="Owner / lead">
+<button onclick="addPitch()" class="fullBtn">Add Activity</button>
+</div>
+<div id="pitchList" class="cardList"></div>
+</div>
+</section>
+
+<section id="spokesView" class="view">
+<div class="panel">
+<p class="label">Representation</p>
+<h3>Spokesperson Readiness</h3>
+<div class="formGrid">
+<input id="spokesName" placeholder="Spokesperson / SME">
+<input id="spokesArea" placeholder="Institute / department / expertise">
+<select id="spokesStatus">
+<option>Ready</option>
+<option>Needs Prep</option>
+<option>Media Active</option>
+<option>Unavailable</option>
+</select>
+<textarea id="spokesNote" placeholder="Talking points, media prep, strengths, sensitivities..."></textarea>
+<button onclick="addSpokes()" class="fullBtn">Add Spokesperson</button>
+</div>
+<div id="spokesList" class="cardList"></div>
+</div>
+</section>
+
+<section id="issuesView" class="view">
+<div class="panel">
+<p class="label">Monitoring</p>
+<h3>Social / Reputation Issues</h3>
+<div class="formGrid">
+<input id="issueTitle" placeholder="Issue / narrative / escalation">
+<select id="issueSeverity">
+<option>Low</option>
+<option>Moderate</option>
+<option>Elevated</option>
+<option>Critical</option>
+</select>
+<textarea id="issueNote" placeholder="Context, response status, stakeholders, or escalation notes..."></textarea>
+<button onclick="addIssue()" class="fullBtn">Add Issue</button>
+</div>
+<div id="issuesList" class="cardList"></div>
+</div>
+</section>
+
+<section id="pulseView" class="view">
+<div class="panel">
+<p class="label">Operational Pulse</p>
+<h3>Communications state</h3>
+<label>Current pressure
+<select id="pulseInput">
+<option>Calm</option>
+<option>Busy</option>
+<option>Reactive</option>
+<option>High Alert</option>
+</select>
+</label>
+<label>What is consuming attention?
+<textarea id="pulseNote" placeholder="Capture the communication environment and pressure points..."></textarea>
+</label>
+<button onclick="savePulse()" class="fullBtn">Save Pulse</button>
+<div id="pulseHistory" class="cardList"></div>
+</div>
+
+<div class="panel">
+<p class="label">Data</p>
+<h3>Export / Reset</h3>
+<div class="buttonStack">
+<button onclick="exportJSON()" class="secondaryBtn">Export JSON</button>
+<button onclick="resetAll()" class="dangerBtn">Reset Local Data</button>
+</div>
+</div>
+</section>
+</main>
+
+<button class="fab" onclick="nav('pitches')">＋</button>
+
+<nav class="bottomNav">
+<button class="navBtn active" data-view="dashboard" onclick="nav('dashboard')">⌂<span>Home</span></button>
+<button class="navBtn" data-view="pitches" onclick="nav('pitches')">○<span>Activity</span></button>
+<button class="navBtn" data-view="spokes" onclick="nav('spokes')">◎<span>SMEs</span></button>
+<button class="navBtn" data-view="issues" onclick="nav('issues')">⚑<span>Issues</span></button>
+<button class="navBtn" data-view="pulse" onclick="nav('pulse')">◌<span>Pulse</span></button>
+</nav>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
